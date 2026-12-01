@@ -75,18 +75,17 @@ def set_seed(seed: int) -> None:
 def get_data(cfg: dict, seed: int):
     """Return preprocessed (X_train, y_train, X_val, y_val, class_weight).
 
-    Delegates to ``src.data.load_splits`` (Data Engineer's module) so that
-    preprocessing is never duplicated here. Expected contract::
-
-        load_splits(csv_path, seed) -> dict with keys
-            X_train, y_train, X_val, y_val, class_weight
-        (X_test / y_test may also be present; they are ignored here.)
+    Delegates to ``src.data.prepare_data`` (Data Engineer's module) so that
+    preprocessing is never duplicated here. Test split is ignored.
     """
     from src import data as data_module
 
-    out = data_module.load_splits(str(ROOT / cfg["data_path"]), seed)
-    cw = out.get("class_weight") if cfg.get("use_class_weight", True) else None
-    return out["X_train"], out["y_train"], out["X_val"], out["y_val"], cw
+    data_cfg = data_module.load_config()
+    if cfg.get("data_path"):
+        data_cfg["paths"]["raw_csv"] = cfg["data_path"]
+    d = data_module.prepare_data(data_cfg, save=False)
+    cw = d.class_weights if cfg.get("use_class_weight", True) else None
+    return d.X_train, d.y_train, d.X_val, d.y_val, cw
 
 
 def build_model(cfg: dict, input_dim: int) -> tf.keras.Model:

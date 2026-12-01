@@ -1,6 +1,6 @@
 # Fixed reference configuration for all one-factor-at-a-time studies.
 model_name: MLP-ref
-data_path: data/bank-additional-full.csv
+data_path: data/raw/bank-full.csv
 seed: 42
 hidden_units: [64, 32]
 dropout: 0.3
