@@ -1,0 +1,6 @@
+{
+  "threshold": 0.7257,
+  "model": "model_a",
+  "seed": 7,
+  "criterion": "max_val_f1"
+}

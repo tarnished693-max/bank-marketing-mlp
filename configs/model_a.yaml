@@ -1,0 +1,21 @@
+# Model A — Shallow MLP Baseline
+# Architecture: Input(51) -> Dense(32, relu) -> Dense(1, sigmoid)
+# Hand parameter count: (51 * 32 + 32) + (32 * 1 + 1) = 1,664 + 33 = 1,697
+model_name: model_a
+architecture: model_a
+study: week11_models
+data_path: data/raw/bank-full.csv
+seed: 42
+hidden_units: [32]
+dropout: 0.0
+activation: relu
+use_batchnorm: false
+initializer: glorot_uniform
+l2: 0.0
+optimizer: adam
+learning_rate: 0.001
+batch_size: 256
+use_class_weight: true
+epochs: 100
+patience: 8
+save_path: models/model_a.keras

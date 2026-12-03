@@ -1,0 +1,22 @@
+# Model C — Tuned MLP after Validation Ablations
+# Architecture: Input(51) -> Dense(64, relu) -> Dropout(0.5) -> Dense(32, relu)
+#               -> Dropout(0.5) -> Dense(1, sigmoid)
+# Hand parameter count: 3,328 + 2,080 + 33 = 5,441
+model_name: model_c
+architecture: model_c
+study: week11_models
+data_path: data/raw/bank-full.csv
+seed: 42
+hidden_units: [64, 32]
+dropout: 0.5
+activation: relu
+use_batchnorm: false
+initializer: he_normal
+l2: 0.0
+optimizer: adam
+learning_rate: 0.001
+batch_size: 256
+use_class_weight: true
+epochs: 100
+patience: 8
+save_path: models/model_c.keras

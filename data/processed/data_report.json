@@ -1,0 +1,43 @@
+{
+  "rows_raw": 45211,
+  "duplicates_removed": 0,
+  "rows_used": 45211,
+  "n_features_after_encoding": 51,
+  "split_sizes": {
+    "train": 31647,
+    "val": 6782,
+    "test": 6782
+  },
+  "imbalance_train": {
+    "counts": {
+      "0": 27945,
+      "1": 3702
+    },
+    "proportions": {
+      "0": 0.883,
+      "1": 0.117
+    },
+    "imbalance_ratio": 7.55
+  },
+  "class_weights_train": {
+    "0": 0.5662372517444981,
+    "1": 4.274311183144246
+  },
+  "unknown_counts": {
+    "job": 288,
+    "education": 1857,
+    "contact": 13020,
+    "poutcome": 36959
+  },
+  "leakage_checks": {
+    "disjoint": true,
+    "covers_all_rows": true,
+    "positive_rate": {
+      "train": 0.117,
+      "val": 0.1171,
+      "test": 0.1169
+    },
+    "scaler_fitted_on_train_only": true,
+    "encoder_fitted_on_train_only": true
+  }
+}

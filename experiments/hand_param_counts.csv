@@ -1,0 +1,15 @@
+model,layer_idx,layer,output_shape,hand_params,keras_params,layer_match,model_total_params,total_match
+Model A (Shallow MLP),1,Dense(32),"(None, 32)",1664,1664,True,1697,True
+Model A (Shallow MLP),2,Dense(1),"(None, 1)",33,33,True,1697,True
+Model B (Deeper MLP + Dropout 0.3),1,Dense(128),"(None, 128)",6656,6656,True,17025,True
+Model B (Deeper MLP + Dropout 0.3),2,Dropout,"(None, 128)",0,0,True,17025,True
+Model B (Deeper MLP + Dropout 0.3),3,Dense(64),"(None, 64)",8256,8256,True,17025,True
+Model B (Deeper MLP + Dropout 0.3),4,Dropout,"(None, 64)",0,0,True,17025,True
+Model B (Deeper MLP + Dropout 0.3),5,Dense(32),"(None, 32)",2080,2080,True,17025,True
+Model B (Deeper MLP + Dropout 0.3),6,Dropout,"(None, 32)",0,0,True,17025,True
+Model B (Deeper MLP + Dropout 0.3),7,Dense(1),"(None, 1)",33,33,True,17025,True
+Model C (Tuned MLP + Dropout 0.5),1,Dense(64),"(None, 64)",3328,3328,True,5441,True
+Model C (Tuned MLP + Dropout 0.5),2,Dropout,"(None, 64)",0,0,True,5441,True
+Model C (Tuned MLP + Dropout 0.5),3,Dense(32),"(None, 32)",2080,2080,True,5441,True
+Model C (Tuned MLP + Dropout 0.5),4,Dropout,"(None, 32)",0,0,True,5441,True
+Model C (Tuned MLP + Dropout 0.5),5,Dense(1),"(None, 1)",33,33,True,5441,True

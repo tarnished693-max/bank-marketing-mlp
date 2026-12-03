@@ -1,0 +1,20 @@
+{
+  "selected_model": "model_a",
+  "selected_label": "Model A (Shallow MLP)",
+  "selection_criterion": "highest mean validation PR-AUC over 3 seeds (test set untouched)",
+  "seeds": [
+    42,
+    7,
+    123
+  ],
+  "best_seed": 7,
+  "val_pr_auc_mean": 0.4497,
+  "val_pr_auc_std": 0.0042,
+  "val_roc_auc_mean": 0.7948,
+  "val_roc_auc_std": 0.0021,
+  "val_f1_mean": 0.4175,
+  "val_f1_std": 0.0161,
+  "val_f1_tuned_mean": 0.4885,
+  "val_f1_tuned_std": 0.0039,
+  "threshold": 0.7257
+}

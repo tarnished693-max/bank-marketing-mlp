@@ -1,0 +1,22 @@
+# Model B — Deeper MLP with Dropout Regularization
+# Architecture: Input(51) -> Dense(128, relu) -> Dropout(0.3) -> Dense(64, relu)
+#               -> Dropout(0.3) -> Dense(32, relu) -> Dropout(0.3) -> Dense(1, sigmoid)
+# Hand parameter count: 6,656 + 8,256 + 2,080 + 33 = 17,025
+model_name: model_b
+architecture: model_b
+study: week11_models
+data_path: data/raw/bank-full.csv
+seed: 42
+hidden_units: [128, 64, 32]
+dropout: 0.3
+activation: relu
+use_batchnorm: false
+initializer: he_normal
+l2: 0.0
+optimizer: adam
+learning_rate: 0.001
+batch_size: 256
+use_class_weight: true
+epochs: 100
+patience: 8
+save_path: models/model_b.keras
