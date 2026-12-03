@@ -2,7 +2,7 @@ name: CI — Unit Tests & Pipeline Checks
 
 on:
   push:
-    branches: [ main, "feature/**" ]
+    branches: [ main ]
   pull_request:
     branches: [ main ]
 
@@ -33,4 +33,4 @@ jobs:
           python -m src.models
 
       - name: Run pytest unit test suite
-        run: pytest -v
+        run: python -m pytest -v
