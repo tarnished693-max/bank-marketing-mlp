@@ -1,0 +1,20 @@
+# Selected Final Model (Model A (Shallow MLP)) — chosen strictly on 3-seed validation
+model_name: final_mlp
+architecture: model_a
+study: final_3seed
+data_path: data/raw/bank-full.csv
+seed: 7
+hidden_units:
+- 32
+dropout: 0.0
+activation: relu
+use_batchnorm: false
+initializer: glorot_uniform
+l2: 0.0
+optimizer: adam
+learning_rate: 0.001
+batch_size: 256
+use_class_weight: true
+epochs: 100
+patience: 8
+save_path: models/final_mlp.keras
