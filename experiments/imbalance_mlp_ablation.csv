@@ -1,0 +1,4 @@
+run_id,variant,train_rows,epochs_run,train_time_s,recall_no,recall_yes,precision_yes,f1_yes,macro_f1,val_roc_auc,val_pr_auc
+R039,no_handling,31647,31,15.2,0.9855,0.2141,0.6615,0.3235,0.6333,0.7955,0.4494
+R040,class_weights,31647,48,22.4,0.8268,0.6222,0.3227,0.4249,0.653,0.7979,0.4469
+R041,oversampling,55890,30,27.9,0.7998,0.6725,0.3081,0.4226,0.6452,0.7991,0.4413
