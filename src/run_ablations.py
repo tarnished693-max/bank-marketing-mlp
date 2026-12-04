@@ -34,6 +34,7 @@ DEFAULT_REF = {
     "activation": "relu",
     "use_batchnorm": False,
     "initializer": "he_normal",
+    "l2": 0.0,
     "optimizer": "adam",
     "learning_rate": 1e-3,
     "batch_size": 256,
@@ -49,6 +50,7 @@ ABLATIONS = {
     "activation": ("activation", ["relu", "tanh", "sigmoid"]),
     "batchnorm": ("use_batchnorm", [False, True]),
     "initializer": ("initializer", ["he_normal", "glorot_uniform"]),
+    "l2": ("l2", [0.0, 1e-4, 1e-3]),
     "depth": ("hidden_units", [[64], [128, 64], [128, 64, 32], [128, 64, 32, 16]]),
 }
 
@@ -71,7 +73,7 @@ def run_one(cfg: dict, data: tuple, author: str, study: str, tag: str) -> dict:
     model = build_mlp(
         X_tr.shape[1], hidden_units=cfg["hidden_units"], dropout=cfg["dropout"],
         activation=cfg["activation"], use_batchnorm=cfg["use_batchnorm"],
-        initializer=cfg["initializer"], name="ablation_mlp")
+        initializer=cfg["initializer"], l2=cfg.get("l2", 0.0), name="ablation_mlp")
     model.compile(
         optimizer=get_optimizer(cfg["optimizer"], cfg["learning_rate"]),
         loss="binary_crossentropy",

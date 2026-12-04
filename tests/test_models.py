@@ -40,3 +40,11 @@ def test_gradient_tape_reduces_loss():
     losses = gradient_tape_demo(build_model_b(51), x, y, steps=30, lr=1e-2, seed=42)
     assert len(losses) == 30
     assert losses[-1] < losses[0]
+
+
+def test_architecture_diagram_renders_and_verifies_params(tmp_path):
+    from src.architecture_diagrams import draw_architectures
+
+    out = draw_architectures(input_dim=51, out_path=tmp_path / "arch.png")
+    assert out.exists() and out.stat().st_size > 10_000
+

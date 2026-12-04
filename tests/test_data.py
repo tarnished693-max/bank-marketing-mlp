@@ -66,3 +66,15 @@ def test_class_weights_favour_minority(prepared):
 def test_oversampling_balances_classes(prepared):
     X, y = D.oversample_minority(prepared.X_train, prepared.y_train, seed=1)
     assert y.sum() == len(y) - y.sum()
+
+
+def test_imbalance_metrics_report_per_class_recall():
+    from src.imbalance_ablation import compute_imbalance_metrics
+
+    y_true = np.array([0, 0, 0, 0, 1, 1])
+    y_prob = np.array([0.1, 0.2, 0.3, 0.8, 0.4, 0.9])
+    m = compute_imbalance_metrics(y_true, y_prob, threshold=0.5)
+    assert m["recall_no"] == 0.75
+    assert m["recall_yes"] == 0.5
+    assert 0.0 <= m["val_pr_auc"] <= 1.0
+

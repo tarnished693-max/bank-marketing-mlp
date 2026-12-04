@@ -146,7 +146,9 @@ python -m src.select_final_model --author "Yousef Gamal"
 
 # Run one-factor-at-a-time hyperparameter sweeps & ablations
 python -m src.train --config configs/baseline.yaml --study all --author "Ahmed Abdelsalam"
-python -m src.run_ablations
+python -m src.imbalance_ablation --author "Esraa Gamal"
+python -m src.run_ablations --author "Jessica"
+python -m src.architecture_diagrams
 
 # Run full unit test suite (also automated via .github/workflows/ci.yml)
 python -m pytest -v
@@ -211,6 +213,22 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 | **Depth** | `[128, 64, 32]` (`17,025` params) | `R038` | `39` | **`0.7988`** | **`0.4554`** | **`0.4463`** | **`0.6234`** |
 
 *Optimizer evidence:* At the fixed reference learning rate (`1e-3`), plain `SGD` stalls near random (`ROC-AUC 0.5406`), adding `momentum=0.9` recovers strongly (`0.7728`), and `Adam` clearly wins on both convergence speed and validation metrics (`ROC-AUC 0.7979`, `PR-AUC 0.4469`). Sweep plots: `experiments/curves/study_{lr,batch,optimizer,depth}.png`.
+
+### Class-Imbalance & L2 Regularization Ablations (`R039`–`R044`, Validation Only)
+
+| Study | Variant / Value | Run ID | Recall (No) | Recall (Yes) | Precision (Yes) | Val F1 (Yes) | Val ROC-AUC | Val PR-AUC |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Imbalance (MLP)** | `no_handling` | `R039` | `0.9855` | `0.2141` | `0.6615` | `0.3235` | `0.7955` | `0.4494` |
+| **Imbalance (MLP)** | `class_weights` | `R040` | `0.8268` | `0.6222` | `0.3227` | **`0.4249`** | `0.7979` | `0.4469` |
+| **Imbalance (MLP)** | `oversampling` *(train only)* | `R041` | `0.7998` | **`0.6725`** | `0.3081` | `0.4226` | **`0.7991`** | `0.4413` |
+| **L2 Regularization** | `l2 = 0.0` *(ref)* | `R042` | — | `0.6222` | `0.3227` | `0.4249` | `0.7979` | — |
+| **L2 Regularization** | `l2 = 1e-4` | `R043` | — | **`0.6373`** | `0.3407` | `0.4441` | **`0.8038`** | — |
+| **L2 Regularization** | `l2 = 1e-3` | `R044` | — | `0.6058` | **`0.3698`** | **`0.4592`** | `0.8028` | — |
+
+*Ablation takeaways:*
+- **Imbalance handling is essential for positive recall**: Without mitigation (`R039`), the MLP misses `78.6%` of real subscribers (`recall_yes = 0.2141`). Balanced `class_weights` (`R040`) nearly triples positive recall (`0.6222`) and lifts F1 by `+0.1014` without inflating training set size; `oversampling` (`R041`) pushes recall further (`0.6725`) at higher training cost (`55,890` vs. `31,647` train rows).
+- **Mild L2 weight decay boosts generalization**: Adding `l2 = 1e-4` (`R043`) achieves the highest validation ROC-AUC (`0.8038`), while `l2 = 1e-3` (`R044`) lifts default-threshold F1 to `0.4592`.
+- Architecture diagram with verified per-layer output shapes and hand parameter counts: `experiments/curves/architectures_diagram.png`. Plots: `experiments/curves/ablation_imbalance.png`, `experiments/curves/ablation_l2.png`.
 
 ---
 
