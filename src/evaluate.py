@@ -178,7 +178,7 @@ def compute_metrics(y_true, y_prob, threshold: float = 0.5) -> Dict[str, float]:
     """Full binary-classification metric set at a given decision threshold.
 
     Positive-class precision/recall/F1 are the primary metrics (the data is
-    ~88.7 % "no"); accuracy is reported only for completeness.
+    ~88.3 % "no"); accuracy is reported only for completeness.
     """
     y_true = np.asarray(y_true).astype(int).ravel()
     y_prob = np.asarray(y_prob, dtype=float).ravel()

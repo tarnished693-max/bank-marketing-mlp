@@ -214,6 +214,31 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 
 ---
 
+## 🔎 Week 12 Evaluation & Deployment Checks (Jana Amr, Validation Only)
+
+Once trained models are saved in `models/` (gitignored; generated locally via `src.baselines`, `src.train`, and `src.select_final_model`), run these commands to evaluate every available model on the **validation split only** (the test split stays locked until Week 13):
+
+```powershell
+# Confusion matrices, ROC/PR, per-class report, 20-case failure analysis, threshold fix
+python -m src.evaluate_all                  # add --skip-neural to run baselines without TensorFlow
+
+# Inference latency + model size on validation rows -> experiments/inference_benchmark.csv
+python -m src.predict --benchmark --model models/final_mlp.keras
+```
+
+| Output (`experiments/eval/week12/`, generated on run) | Content |
+| :--- | :--- |
+| `metrics_val_week12.csv` | Accuracy, precision/recall/F1 (yes), macro-F1, ROC-AUC, PR-AUC, TP/FP/FN/TN at `0.50` and at the validation-tuned threshold |
+| `per_class_val_week12.csv` | Per-class precision / recall / F1 / support |
+| `cm_val_<model>_{default,tuned}.png`, `roc_pr_val_week12.png` | Confusion matrices and ROC / PR overlay |
+| `errors_val_<model>.csv`, `error_categories_val_<model>.csv` | 20 most confidently wrong clients with `p_yes`, and counts per failure category |
+| `confusion_val_week12.csv`, `threshold_fix_val_week12.csv`, `week12_error_report.md` | Most common confusion per model and the tested fix (threshold re-tuning: F1 / F2 / 5:1 cost) |
+
+> [!NOTE]
+> The `5:1` FN:FP cost ratio is an assumption to confirm with the client, not something the data provides.
+
+---
+
 ## 📅 Project Roadmap
 
 | Milestone | Target | Deliverables | Status |

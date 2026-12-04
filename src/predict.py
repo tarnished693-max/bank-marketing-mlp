@@ -6,8 +6,8 @@ between training and inference.
 
 CLI:
     python -m src.predict --input configs/sample_client.json
-    python -m src.predict --csv clients.csv --model models/final_mlp.keras
-    python -m src.predict --benchmark
+    python -m src.predict --input clients.csv --model models/final_mlp.keras
+    python -m src.predict --benchmark        # latency + size -> experiments/inference_benchmark.csv
 
 Python:
     from src.predict import Predictor, predict
@@ -35,6 +35,7 @@ DEFAULT_PREPROCESSOR = MODELS_DIR / "preprocessor.joblib"
 THRESHOLD_FILE = MODELS_DIR / "threshold.json"  # {"threshold": 0.37}, chosen on validation
 SAMPLE_PATH = ROOT / "configs" / "sample_client.json"
 BENCHMARK_PATH = ROOT / "experiments" / "inference_benchmark.json"
+BENCHMARK_CSV = ROOT / "experiments" / "inference_benchmark.csv"
 LEAKY_COLUMNS = ("duration", "y")  # unknown before a call / the target itself
 
 # Raw input schema of UCI bank-full.csv after dropping the post-call `duration` column.
@@ -179,32 +180,64 @@ class Predictor:
         return out
 
     def benchmark(self, raw: Union[Dict, pd.DataFrame], n: int = 200) -> Dict[str, float]:
-        """Single-sample latency (median/mean/p95) and model + preprocessor size on disk."""
+        """Single-sample latency, batch throughput, and model + preprocessor size on disk."""
         if isinstance(raw, pd.DataFrame):
-            rows = raw.sample(min(n, len(raw)), random_state=0).to_dict("records")
+            if raw.empty:
+                raise ValueError("Benchmark split is empty; cannot run inference benchmark.")
+            sample = raw.sample(min(n, len(raw)), random_state=0)
+            rows = sample.to_dict("records")
+            batch_input: Union[pd.DataFrame, List[Dict]] = sample
         else:
             rows = [raw] * n
-        self.predict(rows[0])  # warm-up
+            batch_input = rows
+        self.predict(rows[0])  # warm-up (graph tracing / lazy init)
         times = []
         for r in rows:
             t0 = time.perf_counter()
             self.predict(r)
             times.append((time.perf_counter() - t0) * 1000)
+        batch_ms = self.predict(batch_input)[0]["latency_ms"]
+        kb = lambda p: round(p.stat().st_size / 1024, 1) if p.exists() else 0.0  # noqa: E731
+        model_kb, pre_kb = kb(self.model_path), kb(self.preprocessor_path)
         size_bytes = sum(
             p.stat().st_size for p in (self.model_path, self.preprocessor_path) if p.exists()
         )
         return {
             "n_runs": len(rows),
+            "n_samples": len(rows),
             "latency_ms_median": round(float(np.median(times)), 3),
             "latency_ms_mean": round(float(np.mean(times)), 3),
             "latency_ms_p95": round(float(np.percentile(times, 95)), 3),
-            "size_on_disk_kb": round(size_bytes / 1024, 1),
+            "batch_ms_per_sample": round(float(batch_ms), 3),
+            "model_size_kb": model_kb,
+            "preprocessor_size_kb": pre_kb,
+            "size_on_disk_kb": round(model_kb + pre_kb, 1),
             "model_size_mb": round(self.model_path.stat().st_size / 1e6, 4)
             if self.model_path.exists() else None,
             "preprocessor_size_mb": round(self.preprocessor_path.stat().st_size / 1e6, 4)
             if self.preprocessor_path.exists() else None,
             "total_size_mb": round(size_bytes / 1e6, 4),
         }
+
+
+def run_benchmark(model_path: Path, preprocessor_path: Path, out_csv: Path,
+                  n: int = 200) -> Dict[str, float]:
+    """Benchmark on VALIDATION rows only and append the result to ``out_csv``."""
+    from src.data import drop_duplicate_rows, load_raw, split_data  # lazy: only for the CLI
+
+    cfg = load_config()
+    raw = load_raw(cfg)
+    df, _ = drop_duplicate_rows(raw) if cfg["cleaning"]["drop_duplicates"] else (raw, 0)
+    val_raw = split_data(df, cfg).X_val
+    if val_raw is None or val_raw.empty:
+        raise ValueError("Validation split is unavailable or empty; cannot run benchmark.")
+    res = Predictor(model_path, preprocessor_path).benchmark(val_raw, n=n)
+    res = {"model": Path(model_path).name, **{k: round(v, 3) if isinstance(v, float) else v
+                                              for k, v in res.items()}}
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    row = pd.DataFrame([res])
+    row.to_csv(out_csv, mode="a", header=not out_csv.exists(), index=False)
+    return res
 
 
 @lru_cache(maxsize=1)
@@ -223,18 +256,17 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Predict term-deposit subscription.")
     ap.add_argument("--input", type=Path, help=".json (one client or list)")
     ap.add_argument("--csv", type=Path, help=".csv file with raw client rows")
-    ap.add_argument("--benchmark", action="store_true", help="measure latency and artifact size")
+    ap.add_argument("--benchmark", action="store_true",
+                    help="measure latency and size on validation rows; append to "
+                         "experiments/inference_benchmark.csv")
     ap.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     ap.add_argument("--preprocessor", type=Path, default=DEFAULT_PREPROCESSOR)
     a = ap.parse_args()
-    pred = Predictor(a.model, a.preprocessor)
     if a.benchmark:
-        record = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
-        result = pred.benchmark(record)
-        BENCHMARK_PATH.parent.mkdir(parents=True, exist_ok=True)
-        BENCHMARK_PATH.write_text(json.dumps(result, indent=2), encoding="utf-8")
-        print(json.dumps(result, indent=2))
-    elif a.csv:
+        print(json.dumps(run_benchmark(a.model, a.preprocessor, BENCHMARK_CSV), indent=2))
+        return
+    pred = Predictor(a.model, a.preprocessor)
+    if a.csv:
         raw = pd.read_csv(a.csv, sep=None, engine="python")
         res = pred.predict(raw)
         print(json.dumps(res, indent=2))
