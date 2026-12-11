@@ -1,0 +1,2 @@
+model,n_runs,n_samples,latency_ms_median,latency_ms_mean,latency_ms_p95,batch_ms_per_sample,model_size_kb,preprocessor_size_kb,size_on_disk_kb,model_size_mb,preprocessor_size_mb,total_size_mb
+final_mlp.keras,200,200,53.711,54.135,56.036,0.459,41.0,6.3,47.3,0.042,0.006,0.048

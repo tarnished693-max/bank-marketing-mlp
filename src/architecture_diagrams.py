@@ -26,7 +26,7 @@ from src.models import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_PATH = ROOT / "experiments" / "curves" / "architectures_diagram.png"
+OUT_PATH = ROOT / "experiments" / "curves" / "mlp_architectures_diagram.png"
 
 
 def _layer_blocks(input_dim: int, model, hidden_units: tuple[int, ...], dropout: float) -> list[dict]:

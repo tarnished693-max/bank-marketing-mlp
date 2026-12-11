@@ -1,0 +1,21 @@
+age,job,marital,education,default,balance,housing,loan,contact,day,month,duration,campaign,pdays,previous,poutcome,y_true,p_yes,y_pred,error_size,error_type,category
+31,student,single,tertiary,no,64,no,no,cellular,15,sep,208,1,105,2,success,0,0.9889397940118374,1,0.9889397940118374,false_positive,FP: previous success but declined this time
+35,management,single,tertiary,no,1750,yes,no,cellular,22,oct,422,1,175,4,success,0,0.9836055545794795,1,0.9836055545794795,false_positive,FP: previous success but declined this time
+42,management,married,tertiary,no,1205,no,no,telephone,15,mar,129,1,188,2,success,0,0.9825867762813393,1,0.9825867762813393,false_positive,FP: previous success but declined this time
+27,admin.,single,tertiary,no,313,no,yes,cellular,3,sep,167,1,93,3,success,0,0.982361378177572,1,0.982361378177572,false_positive,FP: previous success but declined this time
+30,student,single,secondary,no,314,no,no,cellular,29,jun,189,1,204,6,success,0,0.9815995631893935,1,0.9815995631893935,false_positive,FP: previous success but declined this time
+26,admin.,single,tertiary,no,760,yes,no,cellular,6,sep,164,2,186,7,success,0,0.9810661041495079,1,0.9810661041495079,false_positive,FP: previous success but declined this time
+74,retired,divorced,primary,no,2308,no,no,telephone,16,sep,251,2,535,2,success,0,0.979194969057383,1,0.979194969057383,false_positive,FP: previous success but declined this time
+40,admin.,married,secondary,no,732,no,no,cellular,9,sep,71,1,139,4,success,0,0.9789803378473465,1,0.9789803378473465,false_positive,FP: previous success but declined this time
+54,management,divorced,tertiary,no,380,no,yes,cellular,10,dec,501,1,188,2,success,0,0.9789111449255882,1,0.9789111449255882,false_positive,FP: previous success but declined this time
+28,management,single,tertiary,no,616,yes,no,cellular,7,oct,116,1,503,2,success,0,0.9784498724850258,1,0.9784498724850258,false_positive,FP: previous success but declined this time
+53,services,divorced,primary,no,-291,yes,yes,unknown,7,may,591,1,-1,0,unknown,1,0.09969777515268977,0,0.9003022248473103,false_negative,"FN: first-time contact, no history to signal interest"
+35,blue-collar,married,primary,no,994,yes,no,unknown,23,may,1349,8,-1,0,unknown,1,0.10855455050903597,0,0.891445449490964,false_negative,"FN: first-time contact, no history to signal interest"
+52,housemaid,married,secondary,no,3923,yes,no,unknown,14,may,942,3,-1,0,unknown,1,0.13027522319176651,0,0.8697247768082335,false_negative,"FN: first-time contact, no history to signal interest"
+32,blue-collar,married,primary,no,-454,yes,yes,cellular,18,may,801,5,355,2,failure,1,0.13481214277414028,0,0.8651878572258598,false_negative,FN: subscribed despite negative account balance (atypical)
+31,blue-collar,married,secondary,no,2,yes,no,unknown,20,may,182,2,-1,0,unknown,1,0.13527285983318324,0,0.8647271401668167,false_negative,"FN: first-time contact, no history to signal interest"
+46,blue-collar,married,primary,no,369,yes,no,unknown,13,may,916,2,-1,0,unknown,1,0.14463986393656592,0,0.8553601360634341,false_negative,"FN: first-time contact, no history to signal interest"
+39,management,married,tertiary,no,-190,no,yes,unknown,11,jun,893,8,-1,0,unknown,1,0.14857340366050223,0,0.8514265963394978,false_negative,"FN: first-time contact, no history to signal interest"
+30,admin.,married,secondary,no,1265,yes,yes,unknown,26,may,414,2,-1,0,unknown,1,0.1537098538959645,0,0.8462901461040355,false_negative,"FN: first-time contact, no history to signal interest"
+41,blue-collar,married,primary,no,1250,yes,no,unknown,20,may,1392,2,-1,0,unknown,1,0.15520066163641943,0,0.8447993383635806,false_negative,"FN: first-time contact, no history to signal interest"
+30,blue-collar,married,secondary,no,486,yes,no,unknown,29,may,1109,3,-1,0,unknown,1,0.15652046527735813,0,0.8434795347226418,false_negative,"FN: first-time contact, no history to signal interest"

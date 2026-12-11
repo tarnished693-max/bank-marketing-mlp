@@ -1,0 +1,7 @@
+model,threshold,most_common,fp,fn,share
+Trivial Baseline,0.5,false_negative,0,794,1.0
+Logistic Regression,0.6734,false_negative,348,459,0.5688
+Model A (Shallow MLP),0.6376,false_positive,472,380,0.554
+Model B (Deeper MLP),0.6563,false_positive,419,399,0.5122
+Model C (Tuned MLP),0.6558,false_positive,457,391,0.5389
+"Final candidate (Model A, seed 7)",0.7257,false_negative,384,416,0.52

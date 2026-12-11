@@ -227,7 +227,7 @@ def compare_on_validation() -> pd.DataFrame:
     out_csv = EXP_DIR / "week11_val_comparison.csv"
     table.to_csv(out_csv, index=False)
 
-    plot_val_comparison(table, CURVE_DIR / "week11_val_comparison.png")
+    plot_val_comparison(table, CURVE_DIR / "models_val_comparison.png")
     ev.plot_roc_pr(
         d.y_val,
         probs_for_curves,
@@ -242,7 +242,7 @@ def compare_on_validation() -> pd.DataFrame:
     print(table[cols].to_string(index=False))
     print("=" * 78)
     print(f"[*] Saved table -> {out_csv}")
-    print(f"[*] Saved bar plot -> {CURVE_DIR / 'week11_val_comparison.png'}")
+    print(f"[*] Saved bar plot -> {CURVE_DIR / 'models_val_comparison.png'}")
     print(f"[*] Saved ROC/PR plot -> {EVAL_DIR / 'roc_pr_val_week11.png'}")
     return table
 

@@ -1,0 +1,13 @@
+error_type,category,count
+FN,Atypical segment (student/retired/60+),45
+FN,Borderline,58
+FN,Confident error,22
+FN,Low-information record (contact unknown),59
+FN,Other,212
+FN,Prior-campaign outcome misleading,32
+FP,Atypical segment (student/retired/60+),15
+FP,Borderline,153
+FP,Confident error,200
+FP,Low-information record (contact unknown),1
+FP,Other,32
+FP,Prior-campaign outcome misleading,2

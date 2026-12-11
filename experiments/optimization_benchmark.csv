@@ -1,0 +1,4 @@
+variant,artifact,size_kb,size_reduction_pct,latency_ms_median,latency_ms_mean,latency_ms_p95,speedup_vs_keras,batch_ms_per_sample,val_roc_auc,val_pr_auc,val_f1_tuned,max_prob_drift
+Keras FP32,final_mlp.keras,41.0,0.0,2.6585,2.6876,3.5989,1.0,0.0026,0.7968,0.4544,0.4859,0.0
+TFLite FP32,final_mlp_fp32.tflite,7.93,80.7,0.0054,0.0083,0.0119,492.31,0.00018,0.7968,0.4544,0.4859,0.0
+TFLite INT8,final_mlp_int8.tflite,3.23,92.1,0.0062,0.0071,0.0078,428.78,0.0006,0.797,0.4539,0.4816,0.016389

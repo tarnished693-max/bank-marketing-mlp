@@ -11,11 +11,17 @@ data/*.zip
 data/raw/*
 !data/raw/.gitkeep
 
-# Saved Model Binaries
+# Saved Model Binaries (ignore intermediate checkpoints, keep frozen delivery artifacts)
 *.h5
 *.keras
 *.pkl
 *.joblib
+*.tflite
+!models/final_mlp.keras
+!models/final_mlp_fp32.tflite
+!models/final_mlp_int8.tflite
+!models/preprocessor.joblib
+!models/baseline_logreg.joblib
 
 # OS & IDEs
 .DS_Store

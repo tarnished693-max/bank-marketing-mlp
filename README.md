@@ -6,7 +6,7 @@
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.5-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Pandas](https://img.shields.io/badge/Pandas-2.2-150458?style=for-the-badge&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![Gradio](https://img.shields.io/badge/Gradio-Live_Demo-FF7C00?style=for-the-badge&logo=gradio&logoColor=white)](https://www.gradio.app/)
-[![Status](https://img.shields.io/badge/Milestone-Week_12_Checkpoint_3_Done-brightgreen?style=for-the-badge)](#-project-roadmap)
+[![Status](https://img.shields.io/badge/Milestone-Final_Delivery_v1.0_Ready-brightgreen?style=for-the-badge)](#-project-roadmap)
 
 > **End-to-End Supervised Deep Learning Pipeline for Imbalanced Tabular Classification**  
 > **Bank Marketing Term Deposit Predictor** is a modular Multi-Layer Perceptron (MLP) system built on the **UCI Bank Marketing** dataset (`45,211` records). It predicts whether a retail bank client will subscribe to a term deposit (`y = 1`) using pre-call demographic and campaign indicators—combining leak-free preprocessing, class-imbalance mitigation, systematic ablation studies, and a live inference interface.
@@ -130,6 +130,9 @@ python -m src.data
 
 ### 3. Run Baselines, Training, Validation Comparison & Demo
 ```powershell
+# One-command full reproducibility: train frozen final model & reproduce held-out test metrics
+python -m src.reproduce
+
 # Run Week 10 baselines (Trivial & Balanced Logistic Regression) on validation
 python -m src.baselines
 
@@ -141,20 +144,26 @@ python -m src.train --config configs/model_c.yaml --author "Yousef Gamal" --save
 # Verify hand parameter counts & compare Baselines vs Models A, B, C on validation
 python -m src.compare_models
 
-# Run Week 12 3-seed stability study (seeds 42, 7, 123) and save final candidate + threshold
+# Run 3-seed stability study (seeds 42, 7, 123) and save final candidate + threshold
 python -m src.select_final_model --author "Yousef Gamal"
 
 # Run one-factor-at-a-time hyperparameter sweeps & ablations
 python -m src.train --config configs/baseline.yaml --study all --author "Ahmed Abdelsalam"
 python -m src.imbalance_ablation --author "Esraa Gamal"
-python -m src.run_ablations --author "Jessica"
+python -m src.run_ablations --author "Yousef Gamal"
 python -m src.architecture_diagrams
 
-# Run full unit test suite (also automated via .github/workflows/ci.yml)
+# Bonus: Export frozen model to TFLite (FP32 & INT8) and benchmark size/latency
+python -m src.optimize_model
+
+# Run full unit test suite (46 tests — also automated via .github/workflows/ci.yml)
 python -m pytest -v
 
-# Evaluate the frozen final model on the held-out test set (Week 13 — once only!)
+# Evaluate the frozen final model on the held-out test set (one-time final evaluation)
 python -m src.evaluate --model models/final_mlp.keras --split test --final
+
+# Measure single-sample & batch inference latency + disk size
+python -m src.predict --benchmark
 
 # Run single-sample CLI inference or launch the Gradio web demo
 python -m src.predict --input configs/sample_client.json
@@ -179,7 +188,7 @@ python app/demo.py
 *Key Week 11 findings:*
 - **Model A beats both baselines**: Adding a single 32-unit ReLU hidden layer (`1,697` params) improves Validation F1 by `+0.0575` (`0.3784 → 0.4359`), ROC-AUC by `+0.0171`, and PR-AUC by `+0.0240` over Balanced Logistic Regression.
 - **Regularization addresses mild overfitting**: Model A (`dropout=0.0`) shows a growing train/val AUC gap after epoch ~15 (`experiments/curves/R015_model_a_seed42.png`), while Dropout in Models B and C further improves validation ROC-AUC (`0.7988` / `0.8005`) and PR-AUC (`0.4554` / `0.4487`).
-- Full tables and plots: `experiments/week11_val_comparison.csv`, `experiments/hand_param_counts.csv`, `experiments/curves/week11_val_comparison.png`, and `experiments/eval/roc_pr_val_week11.png`.
+- Full tables and plots: `experiments/week11_val_comparison.csv`, `experiments/hand_param_counts.csv`, `experiments/curves/models_val_comparison.png`, and `experiments/eval/roc_pr_val_week11.png`.
 
 ### Week 12 Multi-Seed Stability Study (`seeds = 42, 7, 123`, Validation Only)
 
@@ -191,7 +200,7 @@ python app/demo.py
 
 *Key Week 12 findings:*
 - **Why multi-seed validation matters**: On `seed=42` alone, Model B led on PR-AUC (`0.4554`) and Model C led on ROC-AUC (`0.8005`). Across 3 seeds, **Model A (`1,697` params)** matches the 10× larger Model B on PR-AUC with less than half the variance (`±0.0042` vs. `±0.0094`), while aggressive `Dropout(0.5)` in Model C slightly lowers mean PR-AUC.
-- **Frozen candidate artifacts**: `models/final_mlp.keras`, `models/threshold.json`, `configs/final_model.yaml`, `experiments/final_3seed_val_summary.csv`, `experiments/curves/week12_3seed_stability.png`, and the executed results notebook `notebooks/02_results.ipynb`.
+- **Frozen candidate artifacts**: `models/final_mlp.keras`, `models/threshold.json`, `configs/final_model.yaml`, `experiments/final_3seed_val_summary.csv`, `experiments/curves/multiseed_stability_comparison.png`, and the executed results notebook `notebooks/02_results.ipynb`.
 
 ### One-Factor-at-a-Time Hyperparameter Sweeps (`R027`–`R038`, Validation Only)
 
@@ -212,7 +221,7 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 | **Depth** | `[64, 32]` (`5,441` params) | `R037` | `48` | `0.7979` | `0.4469` | `0.4249` | `0.6222` |
 | **Depth** | `[128, 64, 32]` (`17,025` params) | `R038` | `39` | **`0.7988`** | **`0.4554`** | **`0.4463`** | **`0.6234`** |
 
-*Optimizer evidence:* At the fixed reference learning rate (`1e-3`), plain `SGD` stalls near random (`ROC-AUC 0.5406`), adding `momentum=0.9` recovers strongly (`0.7728`), and `Adam` clearly wins on both convergence speed and validation metrics (`ROC-AUC 0.7979`, `PR-AUC 0.4469`). Sweep plots: `experiments/curves/study_{lr,batch,optimizer,depth}.png`.
+*Optimizer evidence:* At the fixed reference learning rate (`1e-3`), plain `SGD` stalls near random (`ROC-AUC 0.5406`), adding `momentum=0.9` recovers strongly (`0.7728`), and `Adam` clearly wins on both convergence speed and validation metrics (`ROC-AUC 0.7979`, `PR-AUC 0.4469`). Sweep plots: `experiments/curves/sweep_{learning_rate,batch_size,optimizer,architecture_depth}.png`.
 
 ### Class-Imbalance & L2 Regularization Ablations (`R039`–`R044`, Validation Only)
 
@@ -228,7 +237,38 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 *Ablation takeaways:*
 - **Imbalance handling is essential for positive recall**: Without mitigation (`R039`), the MLP misses `78.6%` of real subscribers (`recall_yes = 0.2141`). Balanced `class_weights` (`R040`) nearly triples positive recall (`0.6222`) and lifts F1 by `+0.1014` without inflating training set size; `oversampling` (`R041`) pushes recall further (`0.6725`) at higher training cost (`55,890` vs. `31,647` train rows).
 - **Mild L2 weight decay boosts generalization**: Adding `l2 = 1e-4` (`R043`) achieves the highest validation ROC-AUC (`0.8038`), while `l2 = 1e-3` (`R044`) lifts default-threshold F1 to `0.4592`.
-- Architecture diagram with verified per-layer output shapes and hand parameter counts: `experiments/curves/architectures_diagram.png`. Plots: `experiments/curves/ablation_imbalance.png`, `experiments/curves/ablation_l2.png`.
+- Architecture diagram with verified per-layer output shapes and hand parameter counts: `experiments/curves/mlp_architectures_diagram.png`. Plots: `experiments/curves/ablation_imbalance.png`, `experiments/curves/ablation_l2.png`.
+
+---
+
+## 🏆 Final Held-Out Test Set Results (Evaluated Once Only)
+
+> [!IMPORTANT]
+> **Strict Test-Set Discipline:** The held-out test set (`6,782` unseen clients) was unlocked **exactly once** after freezing `models/final_mlp.keras` (Model A, `1,697` params, `seed=7`) and its validation-tuned decision threshold (`0.7257`), audited in `experiments/test_access_log.txt`. Reproduce in one command via `python -m src.reproduce`.
+
+| Model (Held-Out Test Split) | Accuracy | Precision (Yes) | Recall (Yes) | F1 (Yes) | Macro-F1 | ROC-AUC | PR-AUC | FP / FN |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Trivial Majority Baseline** | `0.8831` | `0.0000` | `0.0000` | `0.0000` | `0.4690` | `0.5000` | `0.1169` | `0 / 793` |
+| **Balanced Logistic Regression** | `0.7523` | `0.2657` | `0.6343` | `0.3745` | `0.6100` | `0.7653` | `0.4162` | `1,390 / 290` |
+| **Final MLP (`final_mlp.keras`, thr=`0.7257`)** | **`0.8775`** | **`0.4753`** | `0.4603` | **`0.4676`** | **`0.6992`** | **`0.7845`** | **`0.4294`** | **`403 / 428`** |
+
+- **Error Analysis & Tested Fix (`experiments/evaluation/test/error_analysis.md`)**: At the default `0.50` threshold, class weighting caused `1,195 FP` vs. `289 FN` (`F1=0.404`). Applying the validation-tuned threshold (`0.7257`) cut False Positives by **66.3%** (`1,195 → 403`) and lifted Test F1 to **`0.4676`** (`+0.0931` over Balanced Logistic Regression). All 20 inspected test failure cases with categories and explanations are saved in `experiments/evaluation/test/failure_cases.csv`.
+- **End-to-End Inference Benchmark (`experiments/inference_benchmark.csv`)**: Median single-sample latency **`53.7 ms`** (`0.459 ms/sample` batched), total disk footprint **`47.3 KB`** (`41.0 KB` model + `6.3 KB` preprocessor).
+
+---
+
+## ⚡ Bonus Engineering: TFLite Optimization & Automated CI
+
+1. **Model-Size & Inference-Speed Optimization (`src/optimize_model.py`, `experiments/optimization_benchmark.csv`)**:
+
+| Runtime Variant | Artifact | Disk Size | Size Reduction | Median Latency (CPU) | Speedup vs. Keras | Val ROC-AUC | Val PR-AUC | Max Prob Drift |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Keras FP32** | `final_mlp.keras` | `41.00 KB` | `0.0%` | `2.6585 ms` | `1.0×` | `0.7968` | `0.4544` | `0.000000` |
+| **TFLite FP32** | `final_mlp_fp32.tflite` | **`7.93 KB`** | **`-80.7%`** | **`0.0054 ms`** | **`492.3×`** | `0.7968` | `0.4544` | **`0.000000`** |
+| **TFLite INT8** | `final_mlp_int8.tflite` | **`3.23 KB`** | **`-92.1%`** | **`0.0062 ms`** | **`428.8×`** | `0.7970` | `0.4539` | `0.016389` |
+
+2. **Unit Tests & Continuous Integration (`.github/workflows/ci.yml`)**: **46 automated pytest unit tests** covering zero-leakage preprocessing, hand parameter counts, `GradientTape`, training/experiment logging, held-out test lock enforcement, raw-input inference, and TFLite conversion parity run automatically on every push and pull request.
+3. **Deliverables in `report/`**: Technical white-paper report ([report/technical_report.pdf](report/technical_report.pdf)) and 13-slide final presentation deck ([report/presentation.pptx](report/presentation.pptx)).
 
 ---
 
@@ -239,20 +279,19 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 | **1. Proposal & Setup** | Week 9 | Problem formulation, dataset validation, primary metric, modular GitHub repo | ✅ **Done** |
 | **2. EDA & Baselines** | Week 10 | Exploratory data analysis notebook, leak-free splits, trivial & linear baselines | ✅ **Done** |
 | **3. Neural Models** | Weeks 11–12 | Models A, B, and C implemented in Keras, hand parameter counts, `GradientTape`, val comparison | ✅ **Done** |
-| **4. Tuning & Ablations** | Week 13 | Hyperparameter studies, 4 ablation experiments, 3-seed run, error analysis | ⏳ Planned |
-| **5. Final Delivery** | Week 14 | Tagged `v1.0` repository, technical report PDF, slides, and live demo | ⏳ Planned |
+| **4. Tuning, Ablations & Test Eval** | Week 13 | 4 hyperparameter sweeps, 7 ablation studies, 3-seed selection, held-out test eval & 20-case error analysis | ✅ **Done** |
+| **5. Final Delivery & Bonus** | Week 14 | Technical report PDF, presentation slides, live Gradio demo, TFLite optimization, 46 CI unit tests, `v1.0` release | ✅ **Done** |
 
 ---
 
-## 👥 Team Members & Contribution Matrix (5-Member Squad)
+## 👥 Team Members & Contribution Matrix (4-Member Squad)
 
 | Team Member | Role & Responsibilities | Assigned Work Packages | GitHub |
 | :--- | :--- | :---: | :--- |
-| **Yousef Gamal** | **Tech Lead & Baseline/Analysis Engineer** — Repo setup, `configs/`, PR reviews, `01_eda.ipynb`, trivial & linear baselines, Model A, final 3-seed run | **Roles 1 & 3** | [@tarnished693-max](https://github.com/tarnished693-max) |
-| **Esraa Gamal** | **Data Engineer** — `src/data.py`, leak-free splits, scaling/encoding, imbalance ablations | **Role 2** | [@esraagamal11mohamed-cell](https://github.com/esraagamal11mohamed-cell) |
-| **Jessica Salah** | **Model Architect** — `src/models.py` (Models B & C), hand parameter counts, regularization, `GradientTape` | **Role 4** | [@jessicasaeed12](https://github.com/jessicasaeed12) |
-| **Ahmed Abdelsalam** | **Experimentation Engineer** — `src/train.py`, CSV experiment tracking, LR/batch/optimizer studies | **Role 5** | [@ahmdjnydy479-code](https://github.com/ahmdjnydy479-code) |
-| **Jana Amr** | **Evaluation & Deployment Engineer** — `src/evaluate.py`, `src/predict.py`, 20-case error analysis, `app/` demo | **Role 6** | [@Janaelsh3rawy](https://github.com/Janaelsh3rawy) |
+| **Yousef Gamal** | **Tech Lead, Baseline/Analysis Engineer & Model Architect** — Repo setup, `configs/`, CI, PR reviews, `01_eda.ipynb`, `02_results.ipynb`, trivial & linear baselines, `src/models.py` (Models A, B & C), hand parameter counts, `GradientTape`, regularization/architecture ablations, final 3-seed run, `src/reproduce.py`, TFLite bonus | **Roles 1, 3 & 4** | [@tarnished693-max](https://github.com/tarnished693-max) |
+| **Esraa Gamal** | **Data Engineer** — `src/data.py`, leak-free 70/15/15 splits, scaling/encoding, LogReg & MLP imbalance ablations | **Role 2** | [@esraagamal11mohamed-cell](https://github.com/esraagamal11mohamed-cell) |
+| **Ahmed Abdelsalam** | **Experimentation Engineer** — `src/train.py`, CSV experiment tracking (44 runs), learning-curve plots, LR/batch/optimizer/depth sweeps | **Role 5** | [@ahmdjnydy479-code](https://github.com/ahmdjnydy479-code) |
+| **Jana Amr** | **Evaluation & Deployment Engineer** — `src/evaluate.py`, `src/evaluate_all.py`, `src/predict.py`, held-out test eval, 20-case error analysis, latency benchmark, `app/demo.py` | **Role 6** | [@Janaelsh3rawy](https://github.com/Janaelsh3rawy) |
 
 ---
 

@@ -15,7 +15,7 @@ Outputs:
     to ``configs/final_model.yaml``, summary tables to
     ``experiments/final_3seed_val_summary.csv`` and
     ``experiments/final_3seed_runs.csv``, and a mean +/- std comparison plot to
-    ``experiments/curves/week12_3seed_stability.png``.
+    ``experiments/curves/multiseed_stability_comparison.png``.
 
 Usage::
 
@@ -299,7 +299,7 @@ def run_3seed_selection(
         MODELS_DIR.mkdir(parents=True, exist_ok=True)
         runs_df.to_csv(EXP_DIR / "final_3seed_runs.csv", index=False)
         summary_df.to_csv(EXP_DIR / "final_3seed_val_summary.csv", index=False)
-        plot_3seed_stability(summary_df, CURVE_DIR / "week12_3seed_stability.png")
+        plot_3seed_stability(summary_df, CURVE_DIR / "multiseed_stability_comparison.png")
 
         # Save winning candidate model and validation-tuned threshold for predict.py & demo.py
         final_model_path = MODELS_DIR / "final_mlp.keras"
@@ -338,7 +338,7 @@ def run_3seed_selection(
         print(f"    Saved threshold -> {MODELS_DIR / 'threshold.json'} (thr={best_thr:.4f})")
         print(f"    Saved config    -> {CONFIGS_DIR / 'final_model.yaml'}")
         print(f"    Saved summary   -> {EXP_DIR / 'final_3seed_val_summary.csv'}")
-        print(f"    Saved plot      -> {CURVE_DIR / 'week12_3seed_stability.png'}")
+        print(f"    Saved plot      -> {CURVE_DIR / 'multiseed_stability_comparison.png'}")
 
     print("\n" + "=" * 86)
     print(" Multi-Seed Validation Summary (Mean +/- Std across 3 Seeds)")
