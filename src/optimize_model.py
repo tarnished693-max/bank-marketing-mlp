@@ -16,7 +16,7 @@ Outputs:
   * ``models/final_mlp_fp32.tflite``
   * ``models/final_mlp_int8.tflite``
   * ``experiments/optimization_benchmark.csv``
-  * ``experiments/curves/bonus_optimization.png``
+  * ``experiments/curves/tflite_size_speed_optimization.png``
 
 Usage::
 
@@ -52,7 +52,7 @@ TFLITE_FP32_PATH = MODELS_DIR / "final_mlp_fp32.tflite"
 TFLITE_INT8_PATH = MODELS_DIR / "final_mlp_int8.tflite"
 THRESHOLD_PATH = MODELS_DIR / "threshold.json"
 OUT_CSV = EXP_DIR / "optimization_benchmark.csv"
-OUT_PLOT = CURVES_DIR / "bonus_optimization.png"
+OUT_PLOT = CURVES_DIR / "tflite_size_speed_optimization.png"
 
 
 def convert_to_tflite(model: tf.keras.Model, out_path: Path, quantize_int8: bool = False) -> Path:

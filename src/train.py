@@ -198,7 +198,13 @@ def plot_study(study: str, factor: str, results: list) -> Path:
     ax.legend()
     ax.grid(alpha=0.3, axis="y")
     fig.tight_layout()
-    path = CURVE_DIR / f"study_{study}.png"
+    slug_map = {
+        "lr": "learning_rate",
+        "batch": "batch_size",
+        "optimizer": "optimizer",
+        "depth": "architecture_depth",
+    }
+    path = CURVE_DIR / f"sweep_{slug_map.get(study, study)}.png"
     fig.savefig(path, dpi=140)
     plt.close(fig)
     return path

@@ -188,7 +188,7 @@ python app/demo.py
 *Key Week 11 findings:*
 - **Model A beats both baselines**: Adding a single 32-unit ReLU hidden layer (`1,697` params) improves Validation F1 by `+0.0575` (`0.3784 → 0.4359`), ROC-AUC by `+0.0171`, and PR-AUC by `+0.0240` over Balanced Logistic Regression.
 - **Regularization addresses mild overfitting**: Model A (`dropout=0.0`) shows a growing train/val AUC gap after epoch ~15 (`experiments/curves/R015_model_a_seed42.png`), while Dropout in Models B and C further improves validation ROC-AUC (`0.7988` / `0.8005`) and PR-AUC (`0.4554` / `0.4487`).
-- Full tables and plots: `experiments/week11_val_comparison.csv`, `experiments/hand_param_counts.csv`, `experiments/curves/week11_val_comparison.png`, and `experiments/eval/roc_pr_val_week11.png`.
+- Full tables and plots: `experiments/week11_val_comparison.csv`, `experiments/hand_param_counts.csv`, `experiments/curves/models_val_comparison.png`, and `experiments/eval/roc_pr_val_week11.png`.
 
 ### Week 12 Multi-Seed Stability Study (`seeds = 42, 7, 123`, Validation Only)
 
@@ -200,7 +200,7 @@ python app/demo.py
 
 *Key Week 12 findings:*
 - **Why multi-seed validation matters**: On `seed=42` alone, Model B led on PR-AUC (`0.4554`) and Model C led on ROC-AUC (`0.8005`). Across 3 seeds, **Model A (`1,697` params)** matches the 10× larger Model B on PR-AUC with less than half the variance (`±0.0042` vs. `±0.0094`), while aggressive `Dropout(0.5)` in Model C slightly lowers mean PR-AUC.
-- **Frozen candidate artifacts**: `models/final_mlp.keras`, `models/threshold.json`, `configs/final_model.yaml`, `experiments/final_3seed_val_summary.csv`, `experiments/curves/week12_3seed_stability.png`, and the executed results notebook `notebooks/02_results.ipynb`.
+- **Frozen candidate artifacts**: `models/final_mlp.keras`, `models/threshold.json`, `configs/final_model.yaml`, `experiments/final_3seed_val_summary.csv`, `experiments/curves/multiseed_stability_comparison.png`, and the executed results notebook `notebooks/02_results.ipynb`.
 
 ### One-Factor-at-a-Time Hyperparameter Sweeps (`R027`–`R038`, Validation Only)
 
@@ -221,7 +221,7 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 | **Depth** | `[64, 32]` (`5,441` params) | `R037` | `48` | `0.7979` | `0.4469` | `0.4249` | `0.6222` |
 | **Depth** | `[128, 64, 32]` (`17,025` params) | `R038` | `39` | **`0.7988`** | **`0.4554`** | **`0.4463`** | **`0.6234`** |
 
-*Optimizer evidence:* At the fixed reference learning rate (`1e-3`), plain `SGD` stalls near random (`ROC-AUC 0.5406`), adding `momentum=0.9` recovers strongly (`0.7728`), and `Adam` clearly wins on both convergence speed and validation metrics (`ROC-AUC 0.7979`, `PR-AUC 0.4469`). Sweep plots: `experiments/curves/study_{lr,batch,optimizer,depth}.png`.
+*Optimizer evidence:* At the fixed reference learning rate (`1e-3`), plain `SGD` stalls near random (`ROC-AUC 0.5406`), adding `momentum=0.9` recovers strongly (`0.7728`), and `Adam` clearly wins on both convergence speed and validation metrics (`ROC-AUC 0.7979`, `PR-AUC 0.4469`). Sweep plots: `experiments/curves/sweep_{learning_rate,batch_size,optimizer,architecture_depth}.png`.
 
 ### Class-Imbalance & L2 Regularization Ablations (`R039`–`R044`, Validation Only)
 
@@ -237,7 +237,7 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 *Ablation takeaways:*
 - **Imbalance handling is essential for positive recall**: Without mitigation (`R039`), the MLP misses `78.6%` of real subscribers (`recall_yes = 0.2141`). Balanced `class_weights` (`R040`) nearly triples positive recall (`0.6222`) and lifts F1 by `+0.1014` without inflating training set size; `oversampling` (`R041`) pushes recall further (`0.6725`) at higher training cost (`55,890` vs. `31,647` train rows).
 - **Mild L2 weight decay boosts generalization**: Adding `l2 = 1e-4` (`R043`) achieves the highest validation ROC-AUC (`0.8038`), while `l2 = 1e-3` (`R044`) lifts default-threshold F1 to `0.4592`.
-- Architecture diagram with verified per-layer output shapes and hand parameter counts: `experiments/curves/architectures_diagram.png`. Plots: `experiments/curves/ablation_imbalance.png`, `experiments/curves/ablation_l2.png`.
+- Architecture diagram with verified per-layer output shapes and hand parameter counts: `experiments/curves/mlp_architectures_diagram.png`. Plots: `experiments/curves/ablation_imbalance.png`, `experiments/curves/ablation_l2.png`.
 
 ---
 
