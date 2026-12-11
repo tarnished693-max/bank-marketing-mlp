@@ -1,0 +1,31 @@
+model,class,precision,recall,f1-score,support
+Trivial Baseline,no,0.8829,1.0,0.9378,5988.0
+Trivial Baseline,yes,0.0,0.0,0.0,794.0
+Trivial Baseline,accuracy,0.8829,0.8829,0.8829,0.8829
+Trivial Baseline,macro avg,0.4415,0.5,0.4689,6782.0
+Trivial Baseline,weighted avg,0.7796,0.8829,0.828,6782.0
+Logistic Regression,no,0.9247,0.9419,0.9332,5988.0
+Logistic Regression,yes,0.4905,0.4219,0.4536,794.0
+Logistic Regression,accuracy,0.881,0.881,0.881,0.881
+Logistic Regression,macro avg,0.7076,0.6819,0.6934,6782.0
+Logistic Regression,weighted avg,0.8739,0.881,0.8771,6782.0
+Model A (Shallow MLP),no,0.9355,0.9212,0.9283,5988.0
+Model A (Shallow MLP),yes,0.4673,0.5214,0.4929,794.0
+Model A (Shallow MLP),accuracy,0.8744,0.8744,0.8744,0.8744
+Model A (Shallow MLP),macro avg,0.7014,0.7213,0.7106,6782.0
+Model A (Shallow MLP),weighted avg,0.8807,0.8744,0.8773,6782.0
+Model B (Deeper MLP),no,0.9331,0.93,0.9316,5988.0
+Model B (Deeper MLP),yes,0.4853,0.4975,0.4913,794.0
+Model B (Deeper MLP),accuracy,0.8794,0.8794,0.8794,0.8794
+Model B (Deeper MLP),macro avg,0.7092,0.7138,0.7114,6782.0
+Model B (Deeper MLP),weighted avg,0.8807,0.8794,0.88,6782.0
+Model C (Tuned MLP),no,0.934,0.9237,0.9288,5988.0
+Model C (Tuned MLP),yes,0.4686,0.5076,0.4873,794.0
+Model C (Tuned MLP),accuracy,0.875,0.875,0.875,0.875
+Model C (Tuned MLP),macro avg,0.7013,0.7156,0.7081,6782.0
+Model C (Tuned MLP),weighted avg,0.8795,0.875,0.8771,6782.0
+"Final candidate (Model A, seed 7)",no,0.9309,0.9359,0.9334,5988.0
+"Final candidate (Model A, seed 7)",yes,0.4961,0.4761,0.4859,794.0
+"Final candidate (Model A, seed 7)",accuracy,0.882,0.882,0.882,0.882
+"Final candidate (Model A, seed 7)",macro avg,0.7135,0.706,0.7096,6782.0
+"Final candidate (Model A, seed 7)",weighted avg,0.88,0.882,0.881,6782.0

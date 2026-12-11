@@ -1,0 +1,9 @@
+error_type,category,count
+false_negative,"FN: first-time contact, no history to signal interest",268
+false_positive,FP: other (profile resembles subscribers),172
+false_positive,borderline (score within 0.10 of threshold),161
+false_positive,FP: previous success but declined this time,76
+false_positive,FP: previous campaign failed but profile looks like a subscriber,63
+false_negative,FN: other (rare positive profile),54
+false_negative,borderline (score within 0.10 of threshold),51
+false_negative,FN: subscribed despite negative account balance (atypical),7
