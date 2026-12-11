@@ -263,9 +263,9 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 
 | Runtime Variant | Artifact | Disk Size | Size Reduction | Median Latency (CPU) | Speedup vs. Keras | Val ROC-AUC | Val PR-AUC | Max Prob Drift |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Keras FP32** | `final_mlp.keras` | `41.00 KB` | `0.0%` | `1.1879 ms` | `1.0×` | `0.7968` | `0.4544` | `0.000000` |
-| **TFLite FP32** | `final_mlp_fp32.tflite` | **`7.93 KB`** | **`-80.7%`** | **`0.0023 ms`** | **`505.5×`** | `0.7968` | `0.4544` | **`0.000000`** |
-| **TFLite INT8** | `final_mlp_int8.tflite` | **`3.23 KB`** | **`-92.1%`** | **`0.0057 ms`** | **`208.4×`** | `0.7970` | `0.4539` | `0.016389` |
+| **Keras FP32** | `final_mlp.keras` | `41.00 KB` | `0.0%` | `2.6585 ms` | `1.0×` | `0.7968` | `0.4544` | `0.000000` |
+| **TFLite FP32** | `final_mlp_fp32.tflite` | **`7.93 KB`** | **`-80.7%`** | **`0.0054 ms`** | **`492.3×`** | `0.7968` | `0.4544` | **`0.000000`** |
+| **TFLite INT8** | `final_mlp_int8.tflite` | **`3.23 KB`** | **`-92.1%`** | **`0.0062 ms`** | **`428.8×`** | `0.7970` | `0.4539` | `0.016389` |
 
 2. **Unit Tests & Continuous Integration (`.github/workflows/ci.yml`)**: **46 automated pytest unit tests** covering zero-leakage preprocessing, hand parameter counts, `GradientTape`, training/experiment logging, held-out test lock enforcement, raw-input inference, and TFLite conversion parity run automatically on every push and pull request.
 3. **Deliverables in `report/`**: Technical white-paper report ([report/technical_report.pdf](report/technical_report.pdf)) and 13-slide final presentation deck ([report/presentation.pptx](report/presentation.pptx)).
