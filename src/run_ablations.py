@@ -133,7 +133,7 @@ def run_ablation(name: str, ref: dict, data: tuple, author: str) -> pd.DataFrame
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--config", default="configs/reference.json")
-    p.add_argument("--author", default="Jessica")
+    p.add_argument("--author", default="Yousef Gamal")
     p.add_argument("--ablation", default=None, choices=list(ABLATIONS), help="run only this one")
     p.add_argument("--synthetic", action="store_true")
     a = p.parse_args()
