@@ -198,10 +198,10 @@ def plot_optimization(df: pd.DataFrame, out_path: Path = OUT_PLOT) -> Path:
     b_roc = axes[2].bar(x + w / 2, df["val_roc_auc"], w, label="Val ROC-AUC", color="#2C3E50")
     axes[2].set_xticks(x)
     axes[2].set_xticklabels(labels)
-    axes[2].set_ylim(0, 1.0)
+    axes[2].set_ylim(0, 1.15)
     axes[2].set_title("Validation Metric Parity")
     axes[2].set_ylabel("Score")
-    axes[2].legend(fontsize=8)
+    axes[2].legend(fontsize=8, loc="upper right")
     axes[2].grid(axis="y", alpha=0.3)
     for b, v in zip(b_pr, df["val_pr_auc"]):
         axes[2].text(b.get_x() + b.get_width() / 2, v + 0.01, f"{v:.4f}", ha="center", va="bottom", fontsize=7.5)
