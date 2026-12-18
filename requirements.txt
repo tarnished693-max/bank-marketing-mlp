@@ -10,3 +10,4 @@ joblib==1.4.2
 jupyter==1.0.0
 gradio==4.44.0
 huggingface-hub==0.24.7
+pytest==9.2.0
