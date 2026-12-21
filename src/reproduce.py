@@ -19,20 +19,34 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
 import tensorflow as tf
 
 from src import evaluate as ev
+from src.data import load_config as load_data_config, resolve_path
 from src.train import MODELS_DIR, ROOT, build_model, get_data, load_config, make_optimizer, set_seed
 
 FINAL_CONFIG = ROOT / "configs" / "final_model.yaml"
 FINAL_MODEL_PATH = MODELS_DIR / "final_mlp.keras"
 
 
+def ensure_raw_dataset() -> Path:
+    """Download ``data/raw/bank-full.csv`` automatically if missing on a fresh clone."""
+    data_cfg = load_data_config()
+    raw_csv = resolve_path(data_cfg["paths"]["raw_csv"])
+    if not raw_csv.exists():
+        print(f"[*] Raw dataset missing at {raw_csv}; downloading via data/download_data.py ...")
+        subprocess.run([sys.executable, str(ROOT / "data" / "download_data.py")], check=True)
+    return raw_csv
+
+
 def train_final_model(config_path: Path = FINAL_CONFIG, out_path: Path = FINAL_MODEL_PATH) -> Path:
     """Train the frozen final model from YAML config on Train/Val only and save it."""
+    ensure_raw_dataset()
     cfg = load_config(config_path)
     seed = int(cfg["seed"])
     X_tr, y_tr, X_val, y_val, class_weight = get_data(cfg, seed=seed, save_preprocessor=True)
@@ -71,6 +85,7 @@ def train_final_model(config_path: Path = FINAL_CONFIG, out_path: Path = FINAL_M
 
 def reproduce(config_path: Path = FINAL_CONFIG, skip_train: bool = False) -> dict:
     """Reproduce the frozen final model and its held-out test-set evaluation."""
+    ensure_raw_dataset()
     if not skip_train or not FINAL_MODEL_PATH.exists():
         train_final_model(config_path=config_path, out_path=FINAL_MODEL_PATH)
 

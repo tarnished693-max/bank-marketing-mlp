@@ -50,7 +50,7 @@
 | **Dataset** | [UCI Bank Marketing (`bank-full.csv`)](https://archive.ics.uci.edu/dataset/222/bank+marketing) — `45,211` rows, `15` pre-call features (`duration` dropped) |
 | **Input & Output** | Scaled numeric + one-hot encoded categorical vector $\rightarrow$ Single `sigmoid` probability unit |
 | **Loss Function** | Binary Cross-Entropy (`binary_crossentropy`) with balanced class weights |
-| **Primary Metric** | **Positive-Class F1-Score, Recall & PR-AUC** (preferred over accuracy due to 88.3% majority skew) |
+| **Primary Metric** | **PR-AUC** (threshold-independent minority-class ranking under 7.55:1 skew; used for 3-seed model selection). **Secondary:** Positive-Class F1-Score, Positive-Class Recall, Macro-F1, ROC-AUC |
 | **Error Cost Trade-off** | False Negatives lose potential term deposit revenue; False Positives cost minor call-agent time |
 
 > [!IMPORTANT]
@@ -68,7 +68,7 @@ bank-marketing-mlp/
 ├── requirements.txt       # Pinned Python, TensorFlow, and scikit-learn dependencies
 ├── configs/               # YAML experiment configurations and sample inference payloads
 ├── data/                  # Dataset setup instructions (raw CSVs excluded via .gitignore)
-├── notebooks/             # 01_eda.ipynb (EDA & baselines), 02_results.ipynb (learning curves)
+├── notebooks/             # 01_eda.ipynb, 02_results.ipynb, 03_project_showcase.ipynb (all import src/)
 ├── src/                   # Core modular Python package
 │   ├── data.py            # Leak-free splitting, scaling, encoding, and class weights
 │   ├── models.py          # Model A, Model B, Model C architectures & GradientTape step
@@ -165,8 +165,9 @@ python -m src.evaluate --model models/final_mlp.keras --split test --final
 # Measure single-sample & batch inference latency + disk size
 python -m src.predict --benchmark
 
-# Run single-sample CLI inference or launch the Gradio web demo
+# Run single-sample or unseen-clients CLI inference, or launch the Gradio web demo
 python -m src.predict --input configs/sample_client.json
+python -m src.predict --input configs/unseen_clients.json
 python app/demo.py
 ```
 
@@ -246,11 +247,11 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 > [!IMPORTANT]
 > **Strict Test-Set Discipline:** The held-out test set (`6,782` unseen clients) was unlocked **exactly once** after freezing `models/final_mlp.keras` (Model A, `1,697` params, `seed=7`) and its validation-tuned decision threshold (`0.7257`), audited in `experiments/test_access_log.txt`. Reproduce in one command via `python -m src.reproduce`.
 
-| Model (Held-Out Test Split) | Accuracy | Precision (Yes) | Recall (Yes) | F1 (Yes) | Macro-F1 | ROC-AUC | PR-AUC | FP / FN |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Trivial Majority Baseline** | `0.8831` | `0.0000` | `0.0000` | `0.0000` | `0.4690` | `0.5000` | `0.1169` | `0 / 793` |
-| **Balanced Logistic Regression** | `0.7523` | `0.2657` | `0.6343` | `0.3745` | `0.6100` | `0.7653` | `0.4162` | `1,390 / 290` |
-| **Final MLP (`final_mlp.keras`, thr=`0.7257`)** | **`0.8775`** | **`0.4753`** | `0.4603` | **`0.4676`** | **`0.6992`** | **`0.7845`** | **`0.4294`** | **`403 / 428`** |
+| Model (Held-Out Test Split) | Accuracy | Prec / Rec / F1 (No) | Prec / Rec / F1 (Yes) | Macro-F1 | ROC-AUC | PR-AUC *(Primary)* | FP / FN |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Trivial Majority Baseline** | `0.8831` | `0.8831 / 1.0000 / 0.9379` | `0.0000 / 0.0000 / 0.0000` | `0.4690` | `0.5000` | `0.1169` | `0 / 793` |
+| **Balanced Logistic Regression** | `0.7523` | `0.9407 / 0.7679 / 0.8456` | `0.2657 / 0.6343 / 0.3745` | `0.6100` | `0.7653` | `0.4162` | `1,390 / 290` |
+| **Final MLP (`final_mlp.keras`, thr=`0.7257`)** | **`0.8775`** | `0.9288 / 0.9327 / 0.9308` | **`0.4753 / 0.4603 / 0.4676`** | **`0.6992`** | **`0.7845`** | **`0.4294`** | **`403 / 428`** |
 
 - **Error Analysis & Tested Fix (`experiments/evaluation/test/error_analysis.md`)**: At the default `0.50` threshold, class weighting caused `1,195 FP` vs. `289 FN` (`F1=0.404`). Applying the validation-tuned threshold (`0.7257`) cut False Positives by **66.3%** (`1,195 → 403`) and lifted Test F1 to **`0.4676`** (`+0.0931` over Balanced Logistic Regression). All 20 inspected test failure cases with categories and explanations are saved in `experiments/evaluation/test/failure_cases.csv`.
 - **End-to-End Inference Benchmark (`experiments/inference_benchmark.csv`)**: Median single-sample latency **`53.7 ms`** (`0.459 ms/sample` batched), total disk footprint **`47.3 KB`** (`41.0 KB` model + `6.3 KB` preprocessor).
