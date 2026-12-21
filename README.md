@@ -5,7 +5,8 @@
 [![Keras](https://img.shields.io/badge/Keras-MLP-D00000?style=for-the-badge&logo=keras&logoColor=white)](https://keras.io/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.5-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Pandas](https://img.shields.io/badge/Pandas-2.2-150458?style=for-the-badge&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
-[![Gradio](https://img.shields.io/badge/Gradio-Live_Demo-FF7C00?style=for-the-badge&logo=gradio&logoColor=white)](https://www.gradio.app/)
+[![Gradio](https://img.shields.io/badge/Gradio-Live_Demo-FF7C00?style=for-the-badge&logo=gradio&logoColor=white)](https://huggingface.co/spaces/tarnished212/bank-marketing-mlp)
+[![Hugging Face Spaces](https://img.shields.io/badge/🤗_HF_Spaces-Public_Live_Demo-FFD21E?style=for-the-badge)](https://huggingface.co/spaces/tarnished212/bank-marketing-mlp)
 [![Status](https://img.shields.io/badge/Milestone-Final_Delivery_v1.0_Ready-brightgreen?style=for-the-badge)](#-project-roadmap)
 
 > **End-to-End Supervised Deep Learning Pipeline for Imbalanced Tabular Classification**  
@@ -258,7 +259,13 @@ Reference config (`configs/baseline.yaml`): `[64, 32]`, Dropout `0.3`, ReLU, Ada
 
 ---
 
-## ⚡ Bonus Engineering: TFLite Optimization & Automated CI
+## ⚡ Bonus Engineering: Public Live Demo, TFLite Optimization & Automated CI
+
+0. **Deployed Public Demo (Hugging Face Spaces — 100% Free Static In-Browser Inference)**:
+   - **Live URL:** https://huggingface.co/spaces/tarnished212/bank-marketing-mlp
+   - Runs the **exact exported Keras Model A weights (`1,697` params)** and **train-fitted `StandardScaler` + `OneHotEncoder`** directly in JavaScript (`max diff vs. Keras = 2.95e-8`, `32.5 KB` bundle, `<0.1 ms` latency, zero cold start).
+   - Includes **3 one-click unseen clients** and **"Load a known failure case"** cycling through all **20 held-out test failure cases**.
+   - Source files: `hf_space/static/` (`index.html`, `model_bundle.json`, `README.md`).
 
 1. **Model-Size & Inference-Speed Optimization (`src/optimize_model.py`, `experiments/optimization_benchmark.csv`)**:
 
