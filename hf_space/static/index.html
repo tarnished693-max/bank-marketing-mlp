@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bank Marketing Term Deposit Predictor — AIE231 Live Demo</title>
+  <style>
+    :root {
+      --navy: #0f2744;
+      --teal: #1b6b8a;
+      --teal-light: #e6f2f7;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --coral: #dc2626;
+      --coral-bg: #fef2f2;
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Calibri, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(120deg, var(--navy), var(--teal));
+      color: #fff; padding: 28px 20px 24px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    header h1 { margin: 0 0 6px; font-size: 1.75rem; font-weight: 700; }
+    header p { margin: 0; color: #dbeafe; font-size: 0.95rem; }
+    .metrics-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-top: 16px;
+    }
+    .kpi {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .kpi .lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; color: #bfdbfe; }
+    .kpi .val { font-size: 1.25rem; font-weight: 700; color: #fff; }
+    main { margin: 22px auto 40px; }
+    .grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(15,39,68,0.05);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; color: var(--navy); }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px;
+    }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    label { display: flex; flex-direction: column; font-size: 0.78rem; font-weight: 600; color: var(--muted); gap: 4px; }
+    select, input[type=number] {
+      padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px;
+      font-size: 0.9rem; color: var(--text); background: #fff;
+    }
+    select:focus, input:focus { outline: 2px solid var(--teal); border-color: var(--teal); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 0; border-radius: 8px; padding: 9px 14px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: opacity .15s, transform .05s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-warn { background: var(--coral-bg); color: var(--coral); border: 1px solid #fecaca; }
+    .btn-ghost { background: var(--teal-light); color: var(--navy); border: 1px solid #bae6fd; font-size: 0.8rem; padding: 7px 10px; }
+    .result-badge {
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; border: 1px solid var(--border);
+    }
+    .result-yes { background: var(--emerald-bg); border-color: #6ee7b7; }
+    .result-no { background: var(--coral-bg); border-color: #fca5a5; }
+    .result-title { font-size: 1.35rem; font-weight: 800; }
+    .result-yes .result-title { color: var(--emerald); }
+    .result-no .result-title { color: var(--coral); }
+    .bar-wrap { margin: 12px 0; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width .25s ease; }
+    .thr-marker { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--navy); }
+    .meta { font-size: 0.82rem; color: var(--muted); }
+    .fail-note {
+      margin-top: 12px; background: #fffbeb; border: 1px solid #fde68a;
+      border-left: 4px solid #d97706; border-radius: 8px; padding: 10px 12px; font-size: 0.84rem;
+    }
+    footer {
+      text-align: center; padding: 16px; font-size: 0.82rem; color: var(--muted);
+      border-top: 1px solid var(--border); margin-top: 24px;
+    }
+    footer a { color: var(--teal); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>🏦 Bank Marketing Term Deposit Predictor</h1>
+      <p>AIE231 Neural Networks Course Project — Exact Keras Model A (1,697 params) running live in your browser (&lt;0.1 ms, zero server cold start).</p>
+      <div class="metrics-strip">
+        <div class="kpi"><div class="lbl">Primary Metric (Test)</div><div class="val">0.4294 PR-AUC</div></div>
+        <div class="kpi"><div class="lbl">ROC-AUC (Test)</div><div class="val">0.7845</div></div>
+        <div class="kpi"><div class="lbl">Positive F1 (thr 0.726)</div><div class="val">0.4676</div></div>
+        <div class="kpi"><div class="lbl">FP Cut vs. 0.50</div><div class="val">−66.3%</div></div>
+        <div class="kpi"><div class="lbl">Model Parity vs. Keras</div><div class="val">2.95e−8</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid-2">
+      <section class="card">
+        <h2>Pre-Call Client Features (15 inputs — post-call <code>duration</code> excluded)</h2>
+        <div id="form-grid" class="form-grid"></div>
+        <div class="btn-row">
+          <button class="btn-primary" id="predict-btn">Predict Subscription</button>
+          <button class="btn-warn" id="failure-btn">Load a known failure case (1/20)</button>
+        </div>
+        <div class="btn-row" id="unseen-row"></div>
+      </section>
+
+      <section class="card">
+        <h2>Live Prediction Output</h2>
+        <div id="result-box" class="result-badge result-no">
+          <div class="result-title" id="res-label">Loading model…</div>
+          <div class="meta" id="res-sub"></div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-lbl">
+            <span>P(Will subscribe)</span>
+            <span id="p-yes-txt">—</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="bar-yes" style="width:0%; background:#059669;"></div>
+            <div class="thr-marker" id="thr-line" title="Validation-tuned threshold = 0.7257"></div>
+          </div>
+          <div class="meta" style="margin-top:4px;">Dark vertical marker = validation-tuned threshold (<strong id="thr-txt">0.7257</strong>).</div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-lbl">
+            <span>P(Will not subscribe)</span>
+            <span id="p-no-txt">—</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="bar-no" style="width:0%; background:#dc2626;"></div>
+          </div>
+        </div>
+
+        <div id="failure-note" class="fail-note" style="display:none;"></div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;">
+        <div class="meta">
+          <strong>Pipeline executed in-browser:</strong><br/>
+          <code>clean_features()</code> (<code>pdays=-1</code> flag + signed <code>log1p</code>) &rarr;
+          train-fitted <code>StandardScaler</code> &rarr; <code>OneHotEncoder</code> (51 dims) &rarr;
+          <code>Dense(32, ReLU)</code> &rarr; <code>Dense(1, Sigmoid)</code>.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Academic decision-support prototype — not financial advice &nbsp;|&nbsp;
+    Dataset: UCI Bank Marketing (CC BY 4.0) &nbsp;|&nbsp;
+    <a href="https://github.com/tarnished693-max/bank-marketing-mlp" target="_blank" rel="noopener">GitHub Repository (v1.0)</a>
+  </footer>
+
+  <script>
+    const CATEGORICAL = {
+      job: ["admin.","blue-collar","entrepreneur","housemaid","management","retired","self-employed","services","student","technician","unemployed","unknown"],
+      marital: ["divorced","married","single"],
+      education: ["primary","secondary","tertiary","unknown"],
+      default: ["no","yes"],
+      housing: ["no","yes"],
+      loan: ["no","yes"],
+      contact: ["cellular","telephone","unknown"],
+      month: ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"],
+      poutcome: ["failure","other","success","unknown"],
+    };
+    const NUMERIC = {
+      age: [41, 18, 95], balance: [1500, -8019, 102127], day: [15, 1, 31],
+      campaign: [2, 1, 63], pdays: [-1, -1, 871], previous: [0, 0, 275],
+    };
+
+    let BUNDLE = null;
+    let failIdx = 0;
+
+    function buildForm() {
+      const grid = document.getElementById("form-grid");
+      for (const [k, opts] of Object.entries(CATEGORICAL)) {
+        const lbl = document.createElement("label");
+        lbl.textContent = k;
+        const sel = document.createElement("select");
+        sel.id = "f_" + k;
+        for (const o of opts) {
+          const opt = document.createElement("option");
+          opt.value = o; opt.textContent = o;
+          sel.appendChild(opt);
+        }
+        lbl.appendChild(sel);
+        grid.appendChild(lbl);
+      }
+      for (const [k, [def, mn, mx]] of Object.entries(NUMERIC)) {
+        const lbl = document.createElement("label");
+        lbl.textContent = k;
+        const inp = document.createElement("input");
+        inp.type = "number"; inp.id = "f_" + k;
+        inp.value = def; inp.min = mn; inp.max = mx;
+        lbl.appendChild(inp);
+        grid.appendChild(lbl);
+      }
+    }
+
+    function setClient(obj) {
+      for (const k of Object.keys(CATEGORICAL)) document.getElementById("f_" + k).value = obj[k];
+      for (const k of Object.keys(NUMERIC)) document.getElementById("f_" + k).value = obj[k];
+    }
+
+    function readClient() {
+      const obj = {};
+      for (const k of Object.keys(CATEGORICAL)) obj[k] = document.getElementById("f_" + k).value;
+      for (const k of Object.keys(NUMERIC)) obj[k] = Number(document.getElementById("f_" + k).value);
+      return obj;
+    }
+
+    function predictExact(client) {
+      const t0 = performance.now();
+      const row = { ...client };
+      const never = row.pdays === BUNDLE.pdays_sentinel;
+      row.previously_contacted = never ? 0 : 1;
+      if (never) row.pdays = 0;
+      for (const col of BUNDLE.log_cols) {
+        const v = Number(row[col]);
+        row[col] = Math.sign(v) * Math.log1p(Math.abs(v));
+      }
+      const x = [];
+      for (let i = 0; i < BUNDLE.num_cols.length; i++) {
+        const col = BUNDLE.num_cols[i];
+        x.push((Number(row[col]) - BUNDLE.scaler_mean[i]) / BUNDLE.scaler_scale[i]);
+      }
+      for (let i = 0; i < BUNDLE.cat_cols.length; i++) {
+        const col = BUNDLE.cat_cols[i];
+        const val = String(row[col]);
+        for (const cat of BUNDLE.ohe_categories[i]) x.push(val === cat ? 1.0 : 0.0);
+      }
+      for (const col of BUNDLE.flag_cols) x.push(Number(row[col]));
+
+      // Dense(32, ReLU) -> Dense(1, Sigmoid)
+      const h = new Array(BUNDLE.b1.length);
+      for (let j = 0; j < BUNDLE.b1.length; j++) {
+        let s = BUNDLE.b1[j];
+        for (let i = 0; i < x.length; i++) s += x[i] * BUNDLE.W1[i][j];
+        h[j] = s > 0 ? s : 0;
+      }
+      let z = BUNDLE.b2;
+      for (let j = 0; j < h.length; j++) z += h[j] * BUNDLE.W2[j];
+      const pYes = 1 / (1 + Math.exp(-z));
+      const dt = performance.now() - t0;
+      const pred = pYes >= BUNDLE.threshold ? "yes" : "no";
+      const conf = pred === "yes" ? pYes : 1 - pYes;
+      return { pYes, pNo: 1 - pYes, pred, conf, latencyMs: dt };
+    }
+
+    function renderPrediction(client) {
+      const res = predictExact(client);
+      const box = document.getElementById("result-box");
+      box.className = "result-badge " + (res.pred === "yes" ? "result-yes" : "result-no");
+      document.getElementById("res-label").textContent =
+        res.pred === "yes" ? "Prediction: WILL SUBSCRIBE (YES)" : "Prediction: WILL NOT SUBSCRIBE (NO)";
+      document.getElementById("res-sub").textContent =
+        `Confidence: ${(res.conf * 100).toFixed(1)}%  •  Threshold: ${BUNDLE.threshold.toFixed(4)}  •  Browser latency: ${res.latencyMs.toFixed(3)} ms`;
+      document.getElementById("p-yes-txt").textContent = `${(res.pYes * 100).toFixed(2)}%`;
+      document.getElementById("p-no-txt").textContent = `${(res.pNo * 100).toFixed(2)}%`;
+      document.getElementById("bar-yes").style.width = `${(res.pYes * 100).toFixed(1)}%`;
+      document.getElementById("bar-no").style.width = `${(res.pNo * 100).toFixed(1)}%`;
+      document.getElementById("thr-line").style.left = `${(BUNDLE.threshold * 100).toFixed(1)}%`;
+      document.getElementById("thr-txt").textContent = BUNDLE.threshold.toFixed(4);
+    }
+
+    async function init() {
+      buildForm();
+      const resp = await fetch("model_bundle.json");
+      BUNDLE = await resp.json();
+
+      // Add quick unseen client buttons
+      const labels = ["Unseen #1 (66y retired)", "Unseen #2 (37y blue-collar)", "Unseen #3 (26y student)"];
+      const uRow = document.getElementById("unseen-row");
+      BUNDLE.unseen_clients.forEach((c, idx) => {
+        const b = document.createElement("button");
+        b.className = "btn-ghost";
+        b.textContent = labels[idx] || `Unseen #${idx + 1}`;
+        b.onclick = () => {
+          document.getElementById("failure-note").style.display = "none";
+          setClient(c);
+          renderPrediction(c);
+        };
+        uRow.appendChild(b);
+      });
+
+      document.getElementById("predict-btn").onclick = () => {
+        document.getElementById("failure-note").style.display = "none";
+        renderPrediction(readClient());
+      };
+
+      document.getElementById("failure-btn").onclick = () => {
+        const fc = BUNDLE.failure_cases[failIdx % BUNDLE.failure_cases.length];
+        failIdx++;
+        document.getElementById("failure-btn").textContent =
+          `Load a known failure case (${(failIdx % BUNDLE.failure_cases.length) + 1}/20)`;
+        setClient(fc);
+        renderPrediction(fc);
+        const note = document.getElementById("failure-note");
+        note.style.display = "block";
+        note.innerHTML =
+          `<strong>Known Test Failure Case (${fc.error_type} — ${fc.category}):</strong><br/>` +
+          `Actual outcome: <strong>${fc.y_true ? "YES" : "NO"}</strong> | ` +
+          `Keras P(yes) = <strong>${fc.prob_yes.toFixed(4)}</strong><br/>` +
+          `${fc.explanation}`;
+      };
+
+      // Default preview with Unseen #1
+      setClient(BUNDLE.unseen_clients[0]);
+      renderPrediction(BUNDLE.unseen_clients[0]);
+    }
+    init();
+  </script>
+</body>
+</html>
