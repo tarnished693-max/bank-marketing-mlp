@@ -1,0 +1,53 @@
+[
+  {
+    "age": 66,
+    "job": "retired",
+    "marital": "married",
+    "education": "tertiary",
+    "default": "no",
+    "balance": 6400,
+    "housing": "no",
+    "loan": "no",
+    "contact": "cellular",
+    "day": 12,
+    "month": "mar",
+    "campaign": 1,
+    "pdays": 95,
+    "previous": 2,
+    "poutcome": "success"
+  },
+  {
+    "age": 37,
+    "job": "blue-collar",
+    "marital": "married",
+    "education": "primary",
+    "default": "no",
+    "balance": -120,
+    "housing": "yes",
+    "loan": "yes",
+    "contact": "unknown",
+    "day": 19,
+    "month": "may",
+    "campaign": 6,
+    "pdays": -1,
+    "previous": 0,
+    "poutcome": "unknown"
+  },
+  {
+    "age": 26,
+    "job": "student",
+    "marital": "single",
+    "education": "tertiary",
+    "default": "no",
+    "balance": 1950,
+    "housing": "no",
+    "loan": "no",
+    "contact": "cellular",
+    "day": 8,
+    "month": "oct",
+    "campaign": 1,
+    "pdays": -1,
+    "previous": 0,
+    "poutcome": "unknown"
+  }
+]
