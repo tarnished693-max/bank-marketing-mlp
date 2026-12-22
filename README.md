@@ -123,7 +123,7 @@ pip install -r requirements.txt
 ```
 
 ### 2. Configure Dataset
-Run the download script to fetch `bank-full.csv` from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/222/bank+marketing) into `data/raw/bank-full.csv` (ignored by Git automatically), then run the preprocessing pipeline:
+Run the download script to fetch `bank-full.csv` from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/222/bank+marketing) into `data/raw/bank-full.csv` (ignored by Git automatically), then run the preprocessing pipeline (`python -m src.reproduce` also auto-downloads the dataset if missing):
 ```powershell
 python data/download_data.py
 python -m src.data
@@ -131,27 +131,27 @@ python -m src.data
 
 ### 3. Run Baselines, Training, Validation Comparison & Demo
 ```powershell
-# One-command full reproducibility: train frozen final model & reproduce held-out test metrics
+# One-command full reproducibility: auto-downloads data (if missing), trains frozen final model & reproduces held-out test metrics
 python -m src.reproduce
 
 # Run Week 10 baselines (Trivial & Balanced Logistic Regression) on validation
 python -m src.baselines
 
 # Train Models A, B, and C end to end (logged to experiments/experiment_log.csv)
-python -m src.train --config configs/model_a.yaml --author "Yousef Gamal" --save-model
-python -m src.train --config configs/model_b.yaml --author "Yousef Gamal" --save-model
-python -m src.train --config configs/model_c.yaml --author "Yousef Gamal" --save-model
+python -m src.train --config configs/model_a.yaml --save-model
+python -m src.train --config configs/model_b.yaml --save-model
+python -m src.train --config configs/model_c.yaml --save-model
 
 # Verify hand parameter counts & compare Baselines vs Models A, B, C on validation
 python -m src.compare_models
 
 # Run 3-seed stability study (seeds 42, 7, 123) and save final candidate + threshold
-python -m src.select_final_model --author "Yousef Gamal"
+python -m src.select_final_model
 
 # Run one-factor-at-a-time hyperparameter sweeps & ablations
-python -m src.train --config configs/baseline.yaml --study all --author "Ahmed Abdelsalam"
-python -m src.imbalance_ablation --author "Esraa Gamal"
-python -m src.run_ablations --author "Yousef Gamal"
+python -m src.train --config configs/baseline.yaml --study all
+python -m src.imbalance_ablation
+python -m src.run_ablations
 python -m src.architecture_diagrams
 
 # Bonus: Export frozen model to TFLite (FP32 & INT8) and benchmark size/latency
@@ -166,11 +166,14 @@ python -m src.evaluate --model models/final_mlp.keras --split test --final
 # Measure single-sample & batch inference latency + disk size
 python -m src.predict --benchmark
 
-# Run single-sample or unseen-clients CLI inference, or launch the Gradio web demo
+# Run single-sample or unseen-clients CLI inference, or launch the local Gradio demo
 python -m src.predict --input configs/sample_client.json
 python -m src.predict --input configs/unseen_clients.json
 python app/demo.py
 ```
+
+- **Public Live Demo (zero install):** https://huggingface.co/spaces/tarnished212/bank-marketing-mlp
+- **Full Project Walkthrough Notebook:** `notebooks/03_project_showcase.ipynb`
 
 ---
 
